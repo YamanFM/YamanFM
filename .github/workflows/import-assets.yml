@@ -1,0 +1,23 @@
+name: Import release assets
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download assets
+        run: |
+          set -e
+          B="https://github.com/ayman3101990-byte/YamanFM/releases/download/import-assets"
+          curl -fsSL "$B/yaman-fm-1.63-source.tar.gz" -o yaman-fm-1.63-source.tar.gz
+          curl -fsSL "$B/build-163.yml" -o .github/workflows/build-163.yml
+          curl -fsSL "$B/README.md" -o README.md
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "already there"; else git commit -m "Add Yaman FM 1.63 source, build workflow and README"; git pull --rebase; git push; fi
