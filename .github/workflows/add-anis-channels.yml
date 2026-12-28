@@ -1,4 +1,4 @@
-# run 2
+# run 3
 name: Add Anis FM channels to Yaman FM catalog
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: 65ace9049c078671602efa0f3a2d573e
           CF_NS: 41de94f512f24ab88bd9b938620a13ac
-          SRC_URL: [[file-download-link-PQG8]]
+          SRC_URL: "https://drive.usercontent.google.com/download?id=14_UGPrwed_FJALlg2DXJ-4uZC_WdIAdu&export=download&confirm=t"
         run: |
           set -e
           if [ -z "$CF_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN secret is missing"; exit 1; fi
