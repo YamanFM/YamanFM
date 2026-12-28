@@ -1,0 +1,65 @@
+name: Build Yaman FM 1.65
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/build-165.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract the 1.64 source and apply the 1.65 patch
+        run: |
+          set -e
+          mkdir -p src165
+          tar xzf versions/1.64/YamanFM-1.64-source.tar.gz -C src165
+          python3 patches/1.65/apply.py src165/yaman-fm-1.64
+          grep -n -e versionCode -e versionName -e mlkit src165/yaman-fm-1.64/app/build.gradle
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Android SDK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$GITHUB_WORKSPACE/yaman.keystore"
+          printf '%s' "${{ secrets.KEYSTORE_PASSWORD }}" > "$GITHUB_WORKSPACE/pass.txt"
+      - name: Assemble release
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          YFM_KEYSTORE: ${{ github.workspace }}/yaman.keystore
+          YFM_PASS_FILE: ${{ github.workspace }}/pass.txt
+        run: cd src165/yaman-fm-1.64 && gradle :app:assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yaman-fm-165-apk
+          path: src165/yaman-fm-1.64/app/build/outputs/apk/release/*.apk
+      - name: Save the version folder in the repo
+        run: |
+          set -e
+          mkdir -p versions/1.65
+          APK=$(ls src165/yaman-fm-1.64/app/build/outputs/apk/release/*.apk | head -1)
+          cp "$APK" versions/1.65/YamanFM-1.65.apk
+          tar czf versions/1.65/YamanFM-1.65-source.tar.gz -C src165/yaman-fm-1.64 --exclude=build --exclude=.gradle .
+          SIZE=$(stat -c%s "$APK")
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          MD5=$(md5sum "$APK" | cut -d' ' -f1)
+          CERT=$(/usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs "$APK" 2>/dev/null | grep -i 'SHA-256' | head -1 | sed 's/.*: //')
+          { echo "Yaman FM 1.65"; echo "$(date -u +%Y-%m-%d)"; echo "";
+            echo "- الحزمة: pp.ua.yaman.fm"; echo "- الإصدار: 1.65";
+            echo "- رقم البناء (versionCode): 165"; echo "- الحجم: $SIZE بايت";
+            echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
+            echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
+            echo "ما تغير: شاشة دخول مانجو بشكل تطبيق أنيس (تبويب البريد/الهاتف، كلمة المرور، رمز التحقق، صورة الكابتشر)";
+            echo "وقراءة رمز التحقق تلقائياً عبر Google ML Kit على الجهاز مع إمكانية الكتابة اليدوية."; } > versions/1.65/YamanFM-1.65-verification.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "YamanFM 1.65: شاشة مانجو بنمط أنيس + قراءة الكابتشر تلقائياً (ML Kit)" && git pull --rebase && git push)
