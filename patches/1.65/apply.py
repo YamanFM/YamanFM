@@ -137,6 +137,6 @@ dep = "implementation 'androidx.mediarouter:mediarouter:1.6.0'; }"
 if 'com.google.mlkit:text-recognition' not in b:
     if dep not in b:
         raise SystemExit('dependencies line not found')
-    b = b.replace(dep, "implementation 'androidx.mediarouter:mediarouter:1.6.0';\n    implementation 'com.google.mlkit:text-recognition:16.0.1'; }", 1)
+    b = b.replace(dep, "implementation 'androidx.mediarouter:mediarouter:1.6.0';\n    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'; }", 1)
 bg.write_text(b, encoding='utf-8')
 print('Yaman FM 1.65 patch applied')
