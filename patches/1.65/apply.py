@@ -93,7 +93,7 @@ NEW = r'''    boolean loginPhone = false;          // the sign-in form's chosen 
         capTimer.setGravity(Gravity.CENTER);
         body.addView(capTimer, lpm(-1, -2, 0, 0, 0, 2));
         TextView ref = button(a.T("صورة جديدة", "New image"));
-        ref.setOnDlickListener(v -> { if (capBusy) return; loadCaptcha(); });
+        ref.setOnClickListener(v -> { if (capBusy) return; loadCaptcha(); });
         body.addView(ref, lpm(-1, -2, 0, 0, 0, 4));
 
         TextView go = txt(a.T("تسجيل الدخول", "Sign in"), 15, 0xFFFFFFFF, true);
@@ -101,7 +101,7 @@ NEW = r'''    boolean loginPhone = false;          // the sign-in form's chosen 
         go.setPadding(dp(13), dp(14), dp(13), dp(14));
         GradientDrawable gg = new GradientDrawable(); gg.setColor(MainActivity.ORANGE); gg.setCornerRadius(dp(14));
         go.setBackground(gg);
-        go.setOnDlickListener(v -> doLogin());
+        go.setOnClickListener(v -> doLogin());
         body.addView(go, lpm(-1, -2, 0, 10, 0, 0));
 
         final Runnable apply = new Runnable() { public void run() {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl" android:background="@drawable/w_bg" android:padding="10dp">
+    <ImageView android:id="@+id/w_logo" android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/w_logo_bg" android:padding="6dp" android:src="@drawable/logo"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="10dp" android:layout_marginEnd="6dp">
+        <TextView android:id="@+id/w_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_txt" android:textStyle="bold" android:textSize="15sp" android:singleLine="true" android:ellipsize="end" android:gravity="start"/>
+        <TextView android:id="@+id/w_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_dim" android:textSize="11sp" android:singleLine="true" android:ellipsize="end" android:gravity="start"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/w_prev" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/w_btn" android:padding="9dp" android:src="@drawable/w_prev" android:layout_marginStart="3dp"/>
+    <ImageView android:id="@+id/w_play" android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/w_play_bg" android:padding="11dp" android:src="@drawable/w_play" android:layout_marginStart="5dp"/>
+    <ImageView android:id="@+id/w_next" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/w_btn" android:padding="9dp" android:src="@drawable/w_next" android:layout_marginStart="5dp"/>
+</LinearLayout>
