@@ -1,0 +1,60 @@
+name: Add Anis FM channels to Yaman FM catalog
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/add-anis-channels.yml']
+permissions:
+  contents: read
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Merge Anis FM channels into the tv catalog (KV)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: 65ace9049c078671602efa0f3a2d573e
+          CF_NS: 41de94f512f24ab88bd9b938620a13ac
+          SRC_URL: [[file-download-link-PQG8]]
+        run: |
+          set -e
+          if [ -z "$CF_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN secret is missing"; exit 1; fi
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          tok=os.environ['CF_TOKEN']; acc=os.environ['CF_ACCOUNT']; ns=os.environ['CF_NS']
+          kv_url=f"https://api.cloudflare.com/client/v4/accounts/{acc}/storage/kv/namespaces/{ns}/values/tv"
+          def req(url, method='GET', data=None, headers=None):
+              h={'Authorization': 'Bearer ' + tok}
+              if headers: h.update(headers)
+              r=urllib.request.Request(url, data=data, headers=h, method=method)
+              return urllib.request.urlopen(r).read()
+          tv=json.loads(req(kv_url))
+          src=json.loads(urllib.request.urlopen(os.environ['SRC_URL']).read())
+          chans=src.get('channels', src)
+          items=tv.setdefault('items', [])
+          cats=tv.setdefault('cats', [])
+          have={(i.get('name'), i.get('cat')) for i in items}
+          ids={i.get('id') for i in items}
+          added=0
+          for c in chans:
+              name=(c.get('title') or c.get('name') or '').strip()
+              cat=(c.get('group') or c.get('category_label') or 'جديد').strip()
+              urls=[u for u in (c.get('urls') or []) if u]
+              url=c.get('target_url') or (urls[0] if urls else '')
+              if not name or not url: continue
+              if not urls: urls=[url]
+              if url not in urls: urls.insert(0, url)
+              if (name, cat) in have: continue
+              iid='an' + str(c.get('id'))
+              if iid in ids: iid=iid + 'x'
+              it={'id': iid, 'name': name, 'cat': cat, 'url': url, 'urls': urls, 'logo': c.get('logo_url') or ''}
+              k=c.get('drm_clear_keys')
+              if k:
+                  if isinstance(k, str): k=[x.strip() for x in k.split(',') if x.strip()]
+                  it['drm']='clearkey'; it['keys']=k
+              items.append(it); have.add((name, cat)); ids.add(iid); added += 1
+              if cat not in cats: cats.append(cat)
+          tv['updated']=int(time.time()*1000)
+          body=json.dumps(tv, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+          req(kv_url, method='PUT', data=body, headers={'Content-Type': 'application/json'})
+          print('added', added, 'total items', len(items), 'cats', cats)
+          PY
