@@ -1,0 +1,6 @@
+Flag artwork: flag-icons 7.10.0, Panayiotis Lipiridis and contributors, MIT license.
+https://github.com/lipis/flag-icons/tree/v7.10.0
+Published package: https://registry.npmjs.org/flag-icons/-/flag-icons-7.10.0.tgz
+Package integrity (SHA-512, base64): U/L79AtPhg4xHqHJT/wdqk/IZ946opcWxmEjH1c6qLuDxKy5ki8MUp13aR0Ue9rRe/t4sqR+wcnzdTrPftJmJg==
+Selected the 4:3 UI artwork for the 250 regions in Mango's existing dialing list.
+Rendered to PNG with transparency and no drawing changes by verification/render-mango-flags.py.
