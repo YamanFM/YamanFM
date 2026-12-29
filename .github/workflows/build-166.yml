@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p src166
-          curl -fsSL -o src.tar.gz "https://drive.usercontent.google.com/download?id=185c2uQPD5CsO--s_UpnMdp5maf-SQ2M6&export=download&confirm=t"
+          curl -fsSL -o src.tar.gz "https://drive.usercontent.google.com/download?id=1KIsl6so6XBZ7rwm1jCP4qJXRWsMK-V8J&export=download&confirm=t"
           tar xzf src.tar.gz -C src166
           grep -n -e versionCode -e versionName -e mlkit src166/app/build.gradle
       - name: Keystore
