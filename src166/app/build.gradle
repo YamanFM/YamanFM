@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'pp.ua.yaman.fm'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pp.ua.yaman.fm'
+        minSdk 24
+        targetSdk 34
+        versionCode 166
+        versionName '1.66'
+        // Only Arabic and English resources: the Google libraries ship strings for 80+ languages we never show.
+        resourceConfigurations += ['ar', 'en']
+    }
+    signingConfigs { rel { def pf = System.getenv('YFM_PASS_FILE'); def pw = pf ? new File(pf).text.trim() : ''; storeFile file(System.getenv('YFM_KEYSTORE') ?: (System.getProperty('user.home') + '/apps/yaman2.keystore')); storePassword pw; keyAlias 'yaman'; keyPassword pw } }
+    // The private test can be built without shrinking when the release shrinker exceeds the build window.
+    def shrinkRelease = !project.hasProperty('yfmPrivateUnshrunk')
+    buildTypes { release { minifyEnabled shrinkRelease; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; shrinkResources shrinkRelease; signingConfig signingConfigs.rel } }
+    lint { abortOnError false; checkReleaseBuilds false }
+    dependencies { implementation 'androidx.media3:media3-exoplayer:1.5.1'; implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'; implementation 'androidx.media3:media3-ui:1.5.1';
+    implementation 'androidx.media3:media3-exoplayer-dash:1.5.1'; implementation 'androidx.media3:media3-datasource-okhttp:1.5.1';
+    implementation 'com.google.android.gms:play-services-cast-framework:21.4.0';
+    implementation 'androidx.mediarouter:mediarouter:1.6.0';
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'; }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
