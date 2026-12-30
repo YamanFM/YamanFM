@@ -1,4 +1,8 @@
-boot:
-{"ok":true,"t":"1798629702104-efbe94c0e0e92912e5a5c08962795651","ttl":600}
-captcha:
-{"ok":false,"error":"captcha_unavailable"}
+=== https://www.metamango.org/api/iot/customer/imageVerificationCode -> 200
+{"code":"0","msg":null,"data":{"codeImage":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADDhn8LAAAVUklEQVR42u3dCXRV1bkAYOtaz9f21UoHHxaUWrWCir661FK6eJS+JdoK8p61SoQgUhwRhdAmigMi2IqoVAIJIALikMiMhABhJmFMCARiJkISiCEjSW7mm+Tm7nf/De
+=== https://metamango.org/api/iot/customer/imageVerificationCode -> 200
+{"code":"0","msg":null,"data":{"codeImage":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADDhn8LAAAY0UlEQVR42u2dCXQUVbqAferxeXwzvhl9x/Oe85wZnwuKLCIqgqAjoI5rEEUFRBiURUUNiqKIC7ILww46MoCIskpgZAlbQtiXJEAIJGQj+550ks7SSSfp+/q/sdrq6r
+=== https://mango-api.sportify-audio.xyz/https://metamango.org/api/iot/customer/imageVerificationCode -> 400
+Missing required request header. Must specify one of: origin,x-requested-with
+=== https://mango-api.sportify-audio.xyz/https://www.metamango.org/api/iot/customer/imageVerificationCode -> 400
+Missing required request header. Must specify one of: origin,x-requested-with
