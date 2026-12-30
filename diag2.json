@@ -1,5 +1,5 @@
-time: Wed Dec 30 11:27:13 UTC 2026
+time: Wed Dec 30 12:11:01 UTC 2026
 boot:
-{"ok":true,"t":"1798630032024-0d7fd75c995b7372c3de658f7e947607","ttl":600}
+{"ok":true,"t":"1798632659656-9ee59dbab73f365a50d0e0f0ad6af8c7","ttl":600}
 captcha:
-{"ok":false,"error":"captcha_unavailable"}
+{"ok":true,"codeImage":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADDhn8LAAAXz0lEQVR42u3dCXRUVZoA4LTT9ugZnWmcc3qmu0cO2HocbDuiDe2CooggoGwistOjIMoS2SHIGiABErYgW9iEsIUEwh7CLoGwJOwkYY1hD4
