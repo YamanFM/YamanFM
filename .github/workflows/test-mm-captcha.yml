@@ -13,15 +13,16 @@ jobs:
       - name: Run test
         run: |
           set -e
-          K='34da43e5536780084160d770ced427e0'
-          curl -sS -m 25 -H "x-mm-key: $K" -H 'origin: https://yamanfm.pp.ua' 'https://yamanfm.pp.ua/api/mm/boot' -o /tmp/boot.json -w 'boot_code=%{http_code}\n' || true
-          cat /tmp/boot.json | head -c 200; echo
-          T=$(python3 -c "import json;print(json.load(open('/tmp/boot.json')).get('t',''))" 2>/dev/null || true)
-          echo "token_len=${#T}"
-          curl -sS -m 25 -H "x-mm-key: $K" -H "x-mm-token: $T" -H 'origin: https://yamanfm.pp.ua' 'https://yamanfm.pp.ua/api/mm/captcha' -o /tmp/cap.json -w 'cap_code=%{http_code}\n' || true
-          head -c 300 /tmp/cap.json; echo
-          { echo "boot:"; cat /tmp/boot.json | head -c 200; echo; echo "captcha:"; head -c 200 /tmp/cap.json; echo; } > diag2.json
+          { for u in \
+            "https://www.metamango.org/api/iot/customer/imageVerificationCode" \
+            "https://metamango.org/api/iot/customer/imageVerificationCode" \
+            "https://mango-api.sportify-audio.xyz/https://metamango.org/api/iot/customer/imageVerificationCode" \
+            "https://mango-api.sportify-audio.xyz/https://www.metamango.org/api/iot/customer/imageVerificationCode" ; do
+              code=$(curl -sS -m 25 -o /tmp/b -w '%{http_code}' "$u" -H 'accept: application/json' || echo ERR)
+              echo "=== $u -> $code"; head -c 240 /tmp/b; echo;
+            done; } > diag2.json
+          cat diag2.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add diag2.json
-          git diff --cached --quiet || (git commit -m "worker captcha test" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "metamango probe" && git pull --rebase && git push)
