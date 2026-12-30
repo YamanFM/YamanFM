@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:layoutDirection="rtl" android:background="@drawable/w_bg" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/w_logo" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_logo_bg" android:padding="5dp" android:src="@drawable/logo"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="8dp">
+            <TextView android:id="@+id/w_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_txt" android:textStyle="bold" android:textSize="13sp" android:singleLine="true" android:ellipsize="end" android:gravity="start"/>
+            <TextView android:id="@+id/w_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_dim" android:textSize="10sp" android:singleLine="true" android:ellipsize="end" android:gravity="start"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="10dp">
+        <ImageView android:id="@+id/w_prev" android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/w_btn" android:padding="8dp" android:src="@drawable/w_prev"/>
+        <ImageView android:id="@+id/w_play" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/w_play_bg" android:padding="10dp" android:src="@drawable/w_play" android:layout_marginStart="8dp"/>
+        <ImageView android:id="@+id/w_next" android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/w_btn" android:padding="8dp" android:src="@drawable/w_next" android:layout_marginStart="8dp"/>
+    </LinearLayout>
+</LinearLayout>
