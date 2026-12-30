@@ -1,0 +1,23 @@
+name: Deploy Yaman FM site 0.94 (admin move channel)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/deploy-site-94.yml']
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download site zip
+        run: |
+          set -e
+          curl -fsSL -o site.zip "https://drive.usercontent.google.com/download?id=1jDW1uR3RGYIM78bLrF4z7XQfQ-uH_73q&export=download&confirm=t"
+          mkdir -p site
+          cd site
+          unzip -q ../site.zip
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 65ace9049c078671602efa0f3a2d573e
+        run: npx --yes wrangler@3 pages deploy site --project-name=yamanfm-radio-site --branch=main --commit-dirty=true
