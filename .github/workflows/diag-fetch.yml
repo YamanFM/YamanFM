@@ -13,10 +13,16 @@ jobs:
       - name: Curl diag
         run: |
           set -e
-          curl -sS -m 30 "https://yamanfm.pp.ua/api/mm/diag2" -o diag.json || echo '{"err":"curl failed"}' > diag.json
-          head -c 2000 diag.json
-          echo
+          { for u in "https://yamanfm.pp.ua/api/mm/boot" "https://yamanfm.pp.ua/api/mm/captcha" "https://yamanfm.pp.ua/api/mm/diag2"; do
+              code=$(curl -sS -m 25 -o /tmp/b -w '%{http_code}' "$u" -H 'accept: application/json' || echo ERR)
+              echo "=== $u -> $code"; head -c 400 /tmp/b; echo;
+            done
+            code=$(curl -sS -m 25 -o /tmp/b -w '%{http_code}' "https://yamanfm.pp.ua/api/mm/captcha" -H 'x-mm-key: test' || echo ERR)
+            echo "=== captcha with dummy key -> $code"; head -c 400 /tmp/b; echo;
+            code=$(curl -sS -m 25 -o /tmp/b -w '%{http_code}' "https://yamanfm.pp.ua/api/mm/diag2" || echo ERR)
+            echo "=== diag2 -> $code"; head -c 800 /tmp/b; echo; } > diag.json
+          head -c 3000 diag.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add diag.json
-          git diff --cached --quiet || (git commit -m "worker diag result 2" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "worker probe" && git pull --rebase && git push)
