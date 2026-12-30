@@ -1,0 +1,67 @@
+name: Worker diag4
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/diag4-mm-worker.yml']
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Patch worker
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, re
+          tok=os.environ['CF_TOKEN']; acc='65ace9049c078671602efa0f3a2d573e'; name='yaman-mm-proxy'
+          base=f'https://api.cloudflare.com/client/v4/accounts/{acc}/workers/scripts/{name}'
+          r=urllib.request.urlopen(urllib.request.Request(base, headers={'Authorization':'Bearer '+tok}))
+          ct=r.headers.get('content-type',''); body=r.read().decode('utf-8')
+          b=re.search(r'boundary=(.+)', ct).group(1).strip().strip('\"')
+          src=None
+          for p in body.split('--'+b):
+              if 'name=\"index.js\"' in p:
+                  i=p.find('\r\n\r\n')
+                  if i<0:
+                      i=p.find('\n\n'); off=2
+                  else:
+                      off=4
+                  src=p[i+off:]
+                  break
+          assert src, 'no index.js'
+          src=src.rstrip('\r\n')
+          fn = [
+            'async function mmDiag4() {',
+            'const out = {};',
+            "const t = 'https://www.metamango.org/api/iot/customer/imageVerificationCode';",
+            'const q = encodeURIComponent(t);',
+            "const list = [['codetabs', 'https://api.codetabs.com/v1/proxy?quest=' + q], ['cors.eu.org', 'https://cors.eu.org/' + t], ['thingproxy', 'https://thingproxy.freeboard.io/fetch/' + t], ['cors.lol', 'https://api.cors.lol/?url=' + q], ['whateverorigin', 'https://whateverorigin.org/get?url=' + q], ['allorigins-get', 'https://api.allorigins.win/get?url=' + q]];",
+            'for (const [n, u] of list) {',
+            "try { const r = await fetch(u); const x = await r.text(); out[n] = r.status + ' ' + x.slice(0, 60); } catch (e) { out[n] = 'ERR ' + e; }",
+            '}',
+            "return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });",
+            '}'
+          ]
+          if 'mmDiag4' not in src:
+              anchor = "if (u.pathname === '/api/mm/diag3') return mmDiag3();"
+              assert anchor in src, 'diag3 hook missing'
+              src = src.replace('var mmw_default = {', '\n'.join(fn) + '\nvar mmw_default = {', 1)
+              src = src.replace(anchor, anchor + "\nif (u.pathname === '/api/mm/diag4') return mmDiag4();", 1)
+          meta={'main_module':'index.js','compatibility_date':'2024-11-01','bindings':[{'type':'kv_namespace','name':'RADIO','namespace_id':'41de94f512f24ab88bd9b938620a13ac'}]}
+          B='----pallyboundary333333'
+          mp=(f'--{B}\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n'+json.dumps(meta)+f'\r\n--{B}\r\nContent-Disposition: form-data; name=\"index.js\"; filename=\"index.js\"\r\nContent-Type: application/javascript+module\r\n\r\n'+src+f'\r\n--{B}--\r\n').encode('utf-8')
+          req=urllib.request.Request(base, data=mp, method='PUT', headers={'Authorization':'Bearer '+tok,'Content-Type':'multipart/form-data; boundary='+B})
+          print(urllib.request.urlopen(req).read().decode()[:150])
+          PY
+      - uses: actions/checkout@v4
+      - name: Run diag4
+        run: |
+          sleep 8
+          curl -sS -m 60 'https://yamanfm.pp.ua/api/mm/diag4' -o diag4.json || echo '{"err":"curl"}' > diag4.json
+          head -c 1500 diag4.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diag4.json
+          git diff --cached --quiet || (git commit -m "diag4 result" && git pull --rebase && git push)
