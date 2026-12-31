@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/src176
-          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1C3Rj2IZ0seuHVjbWwa_8zJjNHCiXCWg3&export=download&confirm=t"
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1wfuMBMs78Ex8c2agZdZzldhVyVtTd-5x&export=download&confirm=t"
           tar xzf /tmp/src.tar.gz -C /tmp/src176
           grep -n -e versionCode -e versionName /tmp/src176/app/build.gradle
       - name: Keystore
@@ -56,7 +56,7 @@ jobs:
             echo "- رقم البناء (versionCode): 176"; echo "- الحجم: $SIZE بايت";
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
-            echo "تغييرات 1.76: كل نوافذ التطبيق بألوان ثيم يمان نهاراً وليلاً، وقياس المزامنة الحقيقي بالميكروفون (محرك فوكس 1.6.80) مع ضبط التأخير تلقائياً."; } > versions/1.76/YamanFM-1.76-verification.txt
+            echo "تغييرات 1.76: كل نوافذ التطبيق بألوان ثيم يمان نهاراً وليلاً، قياس المزامنة الحقيقي بالميكروفون (محرك فوكس 1.6.80)، وأيقونات التبويبات فوق الاسم."; } > versions/1.76/YamanFM-1.76-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
