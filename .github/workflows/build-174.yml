@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/src174
-          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1YEH-zGa-a9eSEue_vB2xKVgHWGKwKw3e&export=download&confirm=t"
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=152Sx0kuiKnQzxe1N02Bj4SSHwRmWFvSF&export=download&confirm=t"
           tar xzf /tmp/src.tar.gz -C /tmp/src174
           grep -n -e versionCode -e versionName /tmp/src174/app/build.gradle
       - name: Keystore
@@ -56,7 +56,7 @@ jobs:
             echo "- رقم البناء (versionCode): 174"; echo "- الحجم: $SIZE بايت";
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
-            echo "تغييرات 1.74: الصف الأول أيقونتان فقط (المفضلة والتسجيل) والبقية ثلاثة صفوف كاملة، وحذف زر قياس المزامنة من نافذة أدوات الصوت، ونافذة مزامنة الصوت والصورة (قياس تلقائي، تعديل يدوي، تأخير سماعة البلوتوث، تأخير الفيديو) بألوان ثيم يمان."; } > versions/1.74/YamanFM-1.74-verification.txt
+            echo "تغييرات 1.74: الصف الأول أيقونتان فقط (المفضلة والتسجيل) والبقية ثلاثة صفوف كاملة، حذف زر قياس المزامنة من أدوات الصوت، نافذة مزامنة الصوت والصورة (قياس تلقائي، تعديل يدوي، تأخير سماعة البلوتوث، تأخير الفيديو)، وكل النوافذ بألوان ثيم يمان نهاراً وليلاً."; } > versions/1.74/YamanFM-1.74-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A versions/1.74
