@@ -1,0 +1,17 @@
+name: Deploy yaman-epg worker
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/deploy-yaman-epg.yml']
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload worker
+        run: |
+          set -e
+          curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/65ace9049c078671602efa0f3a2d573e/workers/scripts/yaman-epg" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+            -F "metadata={\"main_module\":\"worker.js\",\"compatibility_date\":\"2024-11-01\"};type=application/json" \
+            -F "worker.js=@projects/yaman-epg/worker.js;type=application/javascript+module" | head -c 2000
