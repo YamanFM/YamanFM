@@ -23,33 +23,29 @@ jobs:
       - name: Download source
         run: |
           set -e
-          mkdir -p src173
-          curl -fsSL -o src.tar.gz "https://drive.usercontent.google.com/download?id=18ynlimApXqSiSEuxbf6RnYlaYzinerVo&export=download&confirm=t"
-          tar xzf src.tar.gz -C src173
-          grep -n -e versionCode -e versionName src173/app/build.gradle
+          mkdir -p /tmp/src173
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=18ynlimApXqSiSEuxbf6RnYlaYzinerVo&export=download&confirm=t"
+          tar xzf /tmp/src.tar.gz -C /tmp/src173
+          grep -n -e versionCode -e versionName /tmp/src173/app/build.gradle
       - name: Keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$GITHUB_WORKSPACE/yaman.keystore"
-          printf '%s' "${{ secrets.KEYSTORE_PASSWORD_YAMANFM }}" > "$GITHUB_WORKSPACE/pass.txt"
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > /tmp/yaman.keystore
+          printf '%s' "${{ secrets.KEYSTORE_PASSWORD_YAMANFM }}" > /tmp/pass.txt
       - name: Assemble release
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
-          YFM_KEYSTORE: ${{ github.workspace }}/yaman.keystore
-          YFM_PASS_FILE: ${{ github.workspace }}/pass.txt
+          YFM_KEYSTORE: /tmp/yaman.keystore
+          YFM_PASS_FILE: /tmp/pass.txt
         run: |
-          cd src173
-          gradle :app:assembleRelease --no-daemon 2>&1 | tail -60
-      - uses: actions/upload-artifact@v4
-        with:
-          name: yaman-fm-173-apk
-          path: src173/app/build/outputs/apk/release/*.apk
+          cd /tmp/src173
+          gradle :app:assembleRelease --no-daemon 2>&1 | tail -40
       - name: Save the version folder in the repo
         run: |
           set -e
           mkdir -p versions/1.73
-          APK=$(ls src173/app/build/outputs/apk/release/*.apk | head -1)
+          APK=$(ls /tmp/src173/app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" versions/1.73/YamanFM-1.73.apk
-          tar czf versions/1.73/YamanFM-1.73-source.tar.gz -C src173 --exclude=build --exclude=.gradle .
+          tar czf versions/1.73/YamanFM-1.73-source.tar.gz -C /tmp/src173 --exclude=build --exclude=.gradle .
           SIZE=$(stat -c%s "$APK")
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
           MD5=$(md5sum "$APK" | cut -d' ' -f1)
@@ -60,7 +56,8 @@ jobs:
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
             echo "تغييرات 1.73: أيقونات تبويبات صغيرة (20dp)، الصف الأول المفضلة والتسجيل، موقت النوم في الصف الثالث، أيقونة المزامنة مستقلة، نافذة أدوات الصوت بثمانية أوضاع معادل وثلاثة أوضاع مستوى صوت."; } > versions/1.73/YamanFM-1.73-verification.txt
+          rm -f build-err.txt build.log
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || (git commit -m "YamanFM 1.73: نسخة مبنية + مصدرها + سجل التحقق" && git pull --rebase && git push)
+          git add -A versions/1.73
+          git diff --cached --quiet || (git commit -m "YamanFM 1.73: نسخة مبنية + مصدرها + سجل التحقق" && git push origin main)
