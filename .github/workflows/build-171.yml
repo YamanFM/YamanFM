@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p src171
-          curl -fsSL -o src.tar.gz "https://drive.usercontent.google.com/download?id=1h5Ee0D1firPozDr4SkqeDtprAq6yVG1I&export=download&confirm=t"
+          curl -fsSL -o src.tar.gz "https://drive.usercontent.google.com/download?id=10mDXW8VXFa_W6aNoeVrKw2c_L7YiBAmM&export=download&confirm=t"
           tar xzf src.tar.gz -C src171
           grep -n -e versionCode -e versionName src171/app/build.gradle
       - name: Keystore
@@ -39,8 +39,7 @@ jobs:
         run: |
           cd src171
           if ! gradle :app:assembleRelease --no-daemon > ../build.log 2>&1; then
-            grep -E "error:|e: file|FAILED|Execution failed|Caused by" ../build.log | head -40 > ../build-err.txt || true
-            tail -c 4000 ../build.log >> ../build-err.txt
+            grep -E "error:|FAILED|Execution failed" ../build.log | head -30 > ../build-err.txt || true
             cd ..
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,7 +66,7 @@ jobs:
             echo "- رقم البناء (versionCode): 171"; echo "- الحجم: $SIZE بايت";
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
-            echo "تغييرات 1.71: شبكة الأدوات 3 أعمدة، لون تبويب البريد/الهاتف حسب الثيم، أيقونات تبويبات من أنيس، شريط تبويبات متحرك، معادل الصوت، وقياس المزامنة بالميكروفون."; } > versions/1.71/YamanFM-1.71-verification.txt
+            echo "تغييرات 1.71: شبكة الأدوات 3 أعمدة، لون تبويب البريد/الهاتف حسب الثيم، أيقونات تبويبات من أنيس (نهاري/ليلي مع الجدول، وتتلون بلون الثيم)، شريط تبويبات متحرك أفقياً، أدوات الصوت (المعادل)."; } > versions/1.71/YamanFM-1.71-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
