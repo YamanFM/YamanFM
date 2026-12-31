@@ -38,14 +38,7 @@ jobs:
           YFM_PASS_FILE: ${{ github.workspace }}/pass.txt
         run: |
           cd src173
-          if ! gradle :app:assembleRelease --no-daemon > ../build.log 2>&1; then
-            grep -E "error:|FAILED|Execution failed" ../build.log | head -30 > ../build-err.txt || true
-            cd ..
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add build-err.txt && git commit -m "1.73 build error" && git pull --rebase && git push
-            exit 1
-          fi
+          gradle :app:assembleRelease --no-daemon 2>&1 | tail -60
       - uses: actions/upload-artifact@v4
         with:
           name: yaman-fm-173-apk
