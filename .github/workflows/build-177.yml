@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/src177
-          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1pIK_Wh0PE-aB4OHvwDupgDnGh7trsIXg&export=download&confirm=t"
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1hDM8_HYxoKzyGFIrsNg-3mi2qYX6jZeF&export=download&confirm=t"
           tar xzf /tmp/src.tar.gz -C /tmp/src177
           grep -n -e versionCode -e versionName /tmp/src177/app/build.gradle
       - name: Keystore
@@ -56,7 +56,7 @@ jobs:
             echo "- رقم البناء (versionCode): 177"; echo "- الحجم: $SIZE بايت";
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
-            echo "تغييرات 1.77: نص قوائم النوافذ بألوان الثيم (موقت النوم وغيره)، وتأخير الصوت من 0.5 إلى 60 ثانية بخطوة نصف ثانية."; } > versions/1.77/YamanFM-1.77-verification.txt
+            echo "تغييرات 1.77: نص النوافذ بلون الثيم، تأخير الصوت 0.5-60 ث بخطوة نصف ثانية، بقاء التبويب ومكان التمرير بعد تغيير الثيم، نافذة أدوات الصوت ثابتة، مفتاح الدولة من IP في مانجو، الرمز اليدوي يبقى ظاهراً، أيقونات أنيس شفافة فوق الاسم، نافذة مزامنة حية، وتبويب المباريات الجديد عبر وركر yaman-epg."; } > versions/1.77/YamanFM-1.77-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
