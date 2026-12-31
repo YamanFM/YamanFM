@@ -1,0 +1,21 @@
+# build output
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+
+# signing material — the keystore lives in the vault only, never in the repo
+*.keystore
+*.jks
+*.p12
+local.properties
+keystore.properties
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# the recovery bundle made outside the tree
+*.tar.gz
