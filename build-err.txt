@@ -1,0 +1,11 @@
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1302: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1308: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1309: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1309: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1310: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1311: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1324: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1329: error: cannot find symbol
+/tmp/src177/app/src/main/java/pp/ua/yaman/fm/MainActivity.java:1331: error: cannot find symbol
+> Task :app:compileReleaseJavaWithJavac FAILED
+BUILD FAILED in 16s
