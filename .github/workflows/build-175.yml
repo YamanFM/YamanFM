@@ -1,0 +1,66 @@
+name: Build Yaman FM 1.75
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/build-175.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Android SDK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Download source
+        run: |
+          set -e
+          mkdir -p /tmp/src175
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=1tObQzaECAN-HDjO6O2eackFSZgnqpX_J&export=download&confirm=t"
+          tar xzf /tmp/src.tar.gz -C /tmp/src175
+          grep -n -e versionCode -e versionName /tmp/src175/app/build.gradle
+      - name: Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > /tmp/yaman.keystore
+          printf '%s' "${{ secrets.KEYSTORE_PASSWORD_YAMANFM }}" > /tmp/pass.txt
+      - name: Assemble release
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          YFM_KEYSTORE: /tmp/yaman.keystore
+          YFM_PASS_FILE: /tmp/pass.txt
+        run: |
+          set -o pipefail
+          cd /tmp/src175
+          gradle :app:assembleRelease --no-daemon 2>&1 | tail -40
+      - name: Save the version folder in the repo
+        run: |
+          set -e
+          mkdir -p versions/1.75
+          APK=$(ls /tmp/src175/app/build/outputs/apk/release/*.apk | head -1)
+          cp "$APK" versions/1.75/YamanFM-1.75.apk
+          tar czf versions/1.75/YamanFM-1.75-source.tar.gz -C /tmp/src175 --exclude=build --exclude=.gradle .
+          SIZE=$(stat -c%s "$APK")
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          MD5=$(md5sum "$APK" | cut -d' ' -f1)
+          CERT=$(/usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs "$APK" 2>/dev/null | grep -i 'SHA-256' | head -1 | sed 's/.*: //')
+          { echo "Yaman FM 1.75"; echo "$(date -u +%Y-%m-%d)"; echo "";
+            echo "- الحزمة: pp.ua.yaman.fm"; echo "- الإصدار: 1.75";
+            echo "- رقم البناء (versionCode): 175"; echo "- الحجم: $SIZE بايت";
+            echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
+            echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
+            echo "تغييرات 1.75: نوافذ التطبيق كلها (موقت النوم، القوائم، الرسائل) بألوان ثيم يمان نهاراً وليلاً."; } > versions/1.75/YamanFM-1.75-verification.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --mixed origin/main
+          git add -A versions/1.75
+          git commit -m "YamanFM 1.75: نسخة مبنية + مصدرها + سجل التحقق"
+          git push origin HEAD:main
