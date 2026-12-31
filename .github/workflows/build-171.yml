@@ -36,7 +36,17 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           YFM_KEYSTORE: ${{ github.workspace }}/yaman.keystore
           YFM_PASS_FILE: ${{ github.workspace }}/pass.txt
-        run: cd src171 && gradle :app:assembleRelease --no-daemon
+        run: |
+          cd src171
+          if ! gradle :app:assembleRelease --no-daemon > ../build.log 2>&1; then
+            grep -E "error:|e: file|FAILED|Execution failed|Caused by" ../build.log | head -40 > ../build-err.txt || true
+            tail -c 4000 ../build.log >> ../build-err.txt
+            cd ..
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add build-err.txt && git commit -m "1.71 build error" && git pull --rebase && git push
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: yaman-fm-171-apk
@@ -57,7 +67,7 @@ jobs:
             echo "- رقم البناء (versionCode): 171"; echo "- الحجم: $SIZE بايت";
             echo "- SHA-256 للأصل APK: $SHA"; echo "- MD5 للأصل APK: $MD5";
             echo "- SHA-256 لشهادة التوقيع: $CERT"; echo "";
-            echo "تغييرات 1.71: شبكة الأدوات 3 أعمدة، لون تبويب البريد/الهاتف حسب الثيم، أيقونات تبويبات من أنيس (نهاري/ليلي، مع تبويب الجدول، وتتلون بلون الثيم)، شريط تبويبات متحرك أفقياً، أدوات الصوت (معادل)، بداية قياس المزامنة بالميكروفون."; } > versions/1.71/YamanFM-1.71-verification.txt
+            echo "تغييرات 1.71: شبكة الأدوات 3 أعمدة، لون تبويب البريد/الهاتف حسب الثيم، أيقونات تبويبات من أنيس، شريط تبويبات متحرك، معادل الصوت، وقياس المزامنة بالميكروفون."; } > versions/1.71/YamanFM-1.71-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
