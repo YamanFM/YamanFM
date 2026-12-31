@@ -59,5 +59,8 @@ jobs:
             echo "تغييرات 1.74: الصف الأول أيقونتان فقط (المفضلة والتسجيل) والبقية ثلاثة صفوف كاملة، حذف زر قياس المزامنة من أدوات الصوت، نافذة مزامنة الصوت والصورة (قياس تلقائي، تعديل يدوي، تأخير سماعة البلوتوث، تأخير الفيديو)، كل النوافذ بألوان ثيم يمان نهاراً وليلاً، أيقونات التبويبات أكبر (26dp) مع الاسم تحت الأيقونة، وأيقونة لكل تبويب تطابق اسمه."; } > versions/1.74/YamanFM-1.74-verification.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --mixed origin/main
           git add -A versions/1.74
-          git diff --cached --quiet || (git commit -m "YamanFM 1.74: نسخة مبنية + مصدرها + سجل التحقق" && git pull --rebase && git push origin main)
+          git commit -m "YamanFM 1.74: نسخة مبنية + مصدرها + سجل التحقق"
+          git push origin HEAD:main
