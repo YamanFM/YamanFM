@@ -37,12 +37,20 @@ jobs:
           YFM_KEYSTORE: /tmp/yaman.keystore
           YFM_PASS_FILE: /tmp/pass.txt
         run: |
-          set -o pipefail
           cd /tmp/src177
-          gradle :app:assembleRelease --no-daemon 2>&1 | tail -40
+          if ! gradle :app:assembleRelease --no-daemon > /tmp/build.log 2>&1; then
+            grep -E "error:|FAILED" /tmp/build.log | head -20 > /tmp/build-err.txt || true
+            cp /tmp/build-err.txt $GITHUB_WORKSPACE/build-err.txt
+            cd $GITHUB_WORKSPACE
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add build-err.txt && git commit -m "1.77 compile errors" && git push origin HEAD:main
+            exit 1
+          fi
       - name: Save the version folder in the repo
         run: |
           set -e
+          rm -f build-err.txt
           mkdir -p versions/1.77
           APK=$(ls /tmp/src177/app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" versions/1.77/YamanFM-1.77.apk
