@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/src173
-          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=18ynlimApXqSiSEuxbf6RnYlaYzinerVo&export=download&confirm=t"
+          curl -fsSL -o /tmp/src.tar.gz "https://drive.usercontent.google.com/download?id=128PcCJoBLUdUBBjpLh6yn8U30ETzAOr4&export=download&confirm=t"
           tar xzf /tmp/src.tar.gz -C /tmp/src173
           grep -n -e versionCode -e versionName /tmp/src173/app/build.gradle
       - name: Keystore
@@ -37,6 +37,7 @@ jobs:
           YFM_KEYSTORE: /tmp/yaman.keystore
           YFM_PASS_FILE: /tmp/pass.txt
         run: |
+          set -o pipefail
           cd /tmp/src173
           gradle :app:assembleRelease --no-daemon 2>&1 | tail -40
       - name: Save the version folder in the repo
